@@ -1,7 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { safeDbQuery } from "@/lib/safe-db";
-
 import type { AdminListQuery } from "@/lib/admin-query";
 
 export type ServiceItem = Awaited<
@@ -19,23 +18,20 @@ export async function getAllServicesAdmin() {
 export async function getAdminStats() {
   return safeDbQuery(
     async () => {
-      const [projects, services, messages, newMessages, distinctCustomers] =
+      const [projects, services, messages, newMessages, customers] =
         await Promise.all([
           prisma.project.count(),
           prisma.service.count(),
           prisma.message.count(),
           prisma.message.count({ where: { status: "NEW" } }),
-          prisma.message.findMany({
-            distinct: ["email"],
-            select: { email: true },
-          }),
+          prisma.customer.count(),
         ]);
       return {
         projects,
         services,
         messages,
         newMessages,
-        customers: distinctCustomers.length,
+        customers,
       };
     },
     { projects: 0, services: 0, messages: 0, newMessages: 0, customers: 0 },
@@ -107,68 +103,5 @@ export async function getAllMessagesAdmin() {
   );
 }
 
-export type CustomerRow = {
-  email: string;
-  name: string;
-  phone: string | null;
-  orderCount: number;
-  lastOrderAt: Date;
-  latestDeliveryStatus: string;
-};
-
-export async function getCustomersAdminPaginated(query: AdminListQuery) {
-  const where = query.q
-    ? {
-        OR: [
-          { email: { contains: query.q, mode: "insensitive" as const } },
-          { name: { contains: query.q, mode: "insensitive" as const } },
-          { phone: { contains: query.q, mode: "insensitive" as const } },
-        ],
-      }
-    : undefined;
-
-  return safeDbQuery(
-    async () => {
-      const distinct = await prisma.message.findMany({
-        where,
-        distinct: ["email"],
-        select: { email: true },
-        orderBy: { createdAt: "desc" },
-      });
-
-      const total = distinct.length;
-      const pageEmails = distinct.slice(query.skip, query.skip + query.limit);
-
-      const items: CustomerRow[] = await Promise.all(
-        pageEmails.map(async ({ email }) => {
-          const [latest, orderCount] = await Promise.all([
-            prisma.message.findFirst({
-              where: { email },
-              orderBy: { createdAt: "desc" },
-              select: {
-                name: true,
-                phone: true,
-                createdAt: true,
-                deliveryStatus: true,
-              },
-            }),
-            prisma.message.count({ where: { email } }),
-          ]);
-
-          return {
-            email,
-            name: latest?.name || email,
-            phone: latest?.phone ?? null,
-            orderCount,
-            lastOrderAt: latest?.createdAt || new Date(0),
-            latestDeliveryStatus: latest?.deliveryStatus || "PENDING",
-          };
-        })
-      );
-
-      return { items, total };
-    },
-    { items: [], total: 0 },
-    "admin-customers-paged"
-  );
-}
+export type { CustomerAdminRow as CustomerRow } from "@/lib/customers.server";
+export { getCustomersAdminPaginated } from "@/lib/customers.server";

@@ -98,9 +98,9 @@ export function AccountManager() {
   }
 
   return (
-    <div className="space-y-6 max-w-xl">
-      <div>
-        <h2 className="font-display text-2xl font-bold">{ADMIN.accountSettings}</h2>
+    <div className="mx-auto w-full max-w-xl space-y-6">
+      <div className="min-w-0">
+        <h2 className="font-display text-xl font-bold sm:text-2xl">{ADMIN.accountSettings}</h2>
         <p className="text-muted mt-1 text-sm">{ADMIN.accountSettingsHint}</p>
       </div>
 
@@ -170,7 +170,7 @@ export function AccountManager() {
               </div>
             </div>
 
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" className="w-full sm:w-auto" disabled={saving}>
               {saving ? ADMIN.saving : ADMIN.save}
             </Button>
           </form>

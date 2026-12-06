@@ -32,13 +32,28 @@ export async function POST(request: NextRequest) {
     const data = normalizeProjectInput(body);
     const { coverUrl, galleryUrls, ...rest } = data;
 
+    let clientName = rest.client;
+    if (rest.customerId) {
+      const customer = await prisma.customer.findUnique({
+        where: { id: rest.customerId },
+        select: { name: true },
+      });
+      if (!customer) {
+        return NextResponse.json({ error: "Customer not found" }, { status: 400 });
+      }
+      clientName = clientName || customer.name;
+    }
+
     const project = await prisma.project.create({
       data: {
         ...rest,
+        client: clientName,
         categoryId: rest.categoryId || null,
+        customerId: rest.customerId || null,
       },
       include: {
         category: { select: { id: true, slug: true, nameAr: true, nameEn: true } },
+        customer: { select: { id: true, name: true, email: true } },
         _count: { select: { images: true } },
       },
     });

@@ -14,13 +14,13 @@ export function ImageLibraryDialog({ open, onClose, onSelect }: ImageLibraryDial
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/70 p-4">
-      <div className="relative w-full max-w-5xl rounded-xl border border-border bg-background p-4 shadow-2xl">
+    <div className="fixed inset-0 z-[100] flex items-stretch justify-center overflow-y-auto bg-black/70 p-0 sm:items-start sm:p-4">
+      <div className="relative min-h-full w-full max-w-5xl border-border bg-background p-3 shadow-2xl sm:min-h-0 sm:rounded-xl sm:border sm:p-4">
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="absolute top-3 end-3 z-10"
+          className="absolute top-2 end-2 z-10 sm:top-3 sm:end-3"
           onClick={onClose}
         >
           <X className="h-5 w-5" />

@@ -9,9 +9,9 @@ export async function RecentProjectsCard() {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-3">
-        <CardTitle>{ADMIN.recentProjects}</CardTitle>
-        <Link href="/admin/projects" className="text-sm text-primary hover:underline">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
+        <CardTitle className="text-base sm:text-lg">{ADMIN.recentProjects}</CardTitle>
+        <Link href="/admin/projects" className="shrink-0 text-sm text-primary hover:underline">
           {ADMIN.projects} ←
         </Link>
       </CardHeader>
@@ -32,7 +32,7 @@ export async function RecentProjectsCard() {
                       {project.slug}
                     </p>
                   </div>
-                  <div className="flex shrink-0 gap-1">
+                  <div className="flex max-w-[45%] shrink-0 flex-wrap justify-end gap-1">
                     {project.featured ? (
                       <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
                         {ADMIN.featured}

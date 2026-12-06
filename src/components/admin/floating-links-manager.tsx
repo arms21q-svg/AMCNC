@@ -175,7 +175,7 @@ export function FloatingLinksManager() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-2xl font-bold">{ADMIN.floatingButton}</h2>
+        <h2 className="font-display text-xl font-bold sm:text-2xl">{ADMIN.floatingButton}</h2>
         <p className="text-muted mt-1 text-sm">إدارة التواصل والروابط في الزر العائم</p>
       </div>
 

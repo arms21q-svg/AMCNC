@@ -19,7 +19,7 @@ export function AdminPagination({
   if (meta.totalPages <= 1) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
+    <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-xs text-muted">
         {ADMIN.pageOf(meta.page, meta.totalPages, meta.total)}
       </p>
@@ -28,6 +28,7 @@ export function AdminPagination({
           type="button"
           variant="outline"
           size="sm"
+          className="flex-1 sm:flex-none"
           disabled={disabled || meta.page <= 1}
           onClick={() => onPageChange(meta.page - 1)}
         >
@@ -38,6 +39,7 @@ export function AdminPagination({
           type="button"
           variant="outline"
           size="sm"
+          className="flex-1 sm:flex-none"
           disabled={disabled || meta.page >= meta.totalPages}
           onClick={() => onPageChange(meta.page + 1)}
         >

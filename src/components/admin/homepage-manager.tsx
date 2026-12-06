@@ -85,8 +85,8 @@ export function HomepageManager() {
         }}
       />
 
-      <div>
-        <h2 className="font-display text-2xl font-bold">{ADMIN.homepage}</h2>
+      <div className="min-w-0">
+        <h2 className="font-display text-xl font-bold sm:text-2xl">{ADMIN.homepage}</h2>
         <p className="text-muted mt-1 text-sm">{ADMIN.heroSection}</p>
       </div>
 

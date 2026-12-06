@@ -116,7 +116,7 @@ export function MediaLibrary({ onSelect, selectMode = false }: MediaLibraryProps
       {!selectMode && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-bold">{ADMIN.mediaLibrary}</h2>
+            <h2 className="font-display text-xl font-bold sm:text-2xl">{ADMIN.mediaLibrary}</h2>
             <p className="text-muted mt-1 text-sm">{ADMIN.mediaLibraryHint}</p>
           </div>
           <label className="cursor-pointer">

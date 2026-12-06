@@ -149,11 +149,11 @@ export function MessagesManager({ initialSearch = "" }: { initialSearch?: string
             <>
               <div className="space-y-4">
                 {messages.map((msg) => (
-                  <div key={msg.id} className="rounded-lg border border-border p-4">
+                  <div key={msg.id} className="rounded-lg border border-border p-3 sm:p-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <p className="font-medium">{msg.name}</p>
+                          <p className="font-medium break-words">{msg.name}</p>
                           {msg.orderNumber ? (
                             <span className="text-xs text-muted" dir="ltr">
                               {ADMIN.orderNumber}: {msg.orderNumber}
@@ -212,16 +212,16 @@ export function MessagesManager({ initialSearch = "" }: { initialSearch?: string
                             {msg.address}
                           </p>
                         ) : null}
-                        <p className="text-sm text-muted mt-2 whitespace-pre-wrap">
+                        <p className="text-sm text-muted mt-2 whitespace-pre-wrap break-words">
                           {msg.message}
                         </p>
                         <p className="text-xs text-muted mt-2">
                           {new Date(msg.createdAt).toLocaleString("ar-IQ")}
                         </p>
                       </div>
-                      <div className="flex flex-col gap-2 sm:items-end">
+                      <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
                         <select
-                          className="h-9 rounded-md border border-border bg-background px-2 text-xs"
+                          className="h-9 w-full rounded-md border border-border bg-background px-2 text-xs sm:w-auto"
                           value={msg.deliveryStatus || "PENDING"}
                           onChange={(e) =>
                             void updateDeliveryStatus(
@@ -245,6 +245,7 @@ export function MessagesManager({ initialSearch = "" }: { initialSearch?: string
                           <Button
                             size="sm"
                             variant="outline"
+                            className="flex-1 sm:flex-none"
                             onClick={() => void updateStatus(msg.id, "READ")}
                           >
                             {ADMIN.markRead}
@@ -254,6 +255,7 @@ export function MessagesManager({ initialSearch = "" }: { initialSearch?: string
                           <Button
                             size="sm"
                             variant="outline"
+                            className="flex-1 sm:flex-none"
                             onClick={() => void updateStatus(msg.id, "REPLIED")}
                           >
                             {ADMIN.markReplied}

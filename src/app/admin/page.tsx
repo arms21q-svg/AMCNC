@@ -47,23 +47,25 @@ export default async function AdminDashboard() {
 
   return (
     <div>
-      <h2 className="font-display text-2xl font-bold mb-6">{ADMIN.dashboard}</h2>
+      <h2 className="font-display mb-4 text-xl font-bold sm:mb-6 sm:text-2xl">
+        {ADMIN.dashboard}
+      </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:mb-8 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {cards.map((stat) => (
-          <Link key={stat.label} href={stat.href} prefetch={false}>
-            <Card className="hover:border-primary/40 transition-colors">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted">
+          <Link key={stat.label} href={stat.href} prefetch={false} className="min-w-0">
+            <Card className="h-full transition-colors hover:border-primary/40">
+              <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+                <CardTitle className="truncate text-xs font-medium text-muted sm:text-sm">
                   {stat.label}
                 </CardTitle>
-                <stat.icon className={cn("h-4 w-4", stat.color)} />
+                <stat.icon className={cn("h-4 w-4 shrink-0", stat.color)} />
               </CardHeader>
               <CardContent>
-                <div className="flex items-center gap-2">
-                  <div className="text-2xl font-bold">{stat.value}</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="text-xl font-bold sm:text-2xl">{stat.value}</div>
                   {"badge" in stat && stat.badge ? (
-                    <span className="rounded-full bg-green-500/15 px-2 py-0.5 text-xs font-medium text-green-400">
+                    <span className="rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-medium text-green-400 sm:text-xs">
                       {stat.badge} {ADMIN.newOrders}
                     </span>
                   ) : null}
@@ -74,7 +76,7 @@ export default async function AdminDashboard() {
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2 mb-8">
+      <div className="mb-6 grid gap-4 sm:gap-6 lg:mb-8 lg:grid-cols-2">
         <AdminAccountCard />
 
         <Card>
@@ -120,7 +122,7 @@ export default async function AdminDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2 mb-8">
+      <div className="mb-6 grid gap-4 sm:gap-6 lg:mb-8 lg:grid-cols-2">
         <RecentMessagesCard />
         <RecentProjectsCard />
       </div>

@@ -82,8 +82,8 @@ export function ImageUploader({
       <Label>{label}</Label>
 
       {value ? (
-        <div className="relative aspect-video w-full max-w-sm overflow-hidden rounded-lg border border-border bg-black/20">
-          <Image src={value} alt="" fill className="object-cover" sizes="320px" unoptimized />
+        <div className="relative aspect-video w-full max-w-full overflow-hidden rounded-lg border border-border bg-black/20 sm:max-w-sm">
+          <Image src={value} alt="" fill className="object-cover" sizes="(max-width: 640px) 100vw, 320px" unoptimized />
           <Button
             type="button"
             variant="ghost"

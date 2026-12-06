@@ -231,6 +231,7 @@ export async function getProjectsAdminPaginated(query: AdminListQuery) {
           { slug: { contains: query.q, mode: "insensitive" as const } },
           { client: { contains: query.q, mode: "insensitive" as const } },
           { location: { contains: query.q, mode: "insensitive" as const } },
+          { customer: { name: { contains: query.q, mode: "insensitive" as const } } },
         ],
       }
     : undefined;
@@ -242,6 +243,7 @@ export async function getProjectsAdminPaginated(query: AdminListQuery) {
           where,
           include: {
             category: { select: { id: true, slug: true, nameAr: true, nameEn: true } },
+            customer: { select: { id: true, name: true, email: true } },
             _count: { select: { images: true } },
           },
           orderBy: [{ order: "asc" }, { createdAt: "desc" }],

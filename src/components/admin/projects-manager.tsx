@@ -28,6 +28,12 @@ interface Category {
   nameEn: string;
 }
 
+interface CustomerOption {
+  id: string;
+  name: string;
+  email?: string | null;
+}
+
 interface ProjectRow {
   id: string;
   slug: string;
@@ -48,7 +54,9 @@ interface ProjectRow {
   published: boolean;
   order: number;
   categoryId?: string | null;
+  customerId?: string | null;
   category?: Category | null;
+  customer?: CustomerOption | null;
   _count?: { images: number };
 }
 
@@ -71,12 +79,14 @@ const emptyForm = {
   published: true,
   order: 0,
   categoryId: "",
+  customerId: "",
   coverUrl: "",
   galleryUrls: [] as string[],
 };
 
 export function ProjectsManager({ openAddForm = false }: { openAddForm?: boolean }) {
   const [categories, setCategories] = useState<Category[]>([]);
+  const [customers, setCustomers] = useState<CustomerOption[]>([]);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -117,7 +127,19 @@ export function ProjectsManager({ openAddForm = false }: { openAddForm?: boolean
     }
   }, []);
 
+  const fetchCustomers = useCallback(async (isActive: () => boolean) => {
+    try {
+      const data = await fetchJson<{ customers?: CustomerOption[] }>(
+        "/api/admin/customers?select=1"
+      );
+      if (isActive()) setCustomers(data.customers || []);
+    } catch {
+      if (isActive()) setCustomers([]);
+    }
+  }, []);
+
   useMountFetch(fetchCategories);
+  useMountFetch(fetchCustomers);
 
   const resetForm = () => {
     setForm({ ...emptyForm, order: projects.length + 1 });
@@ -144,7 +166,7 @@ export function ProjectsManager({ openAddForm = false }: { openAddForm?: boolean
         titleEn: project.titleEn,
         descriptionAr: project.descriptionAr,
         descriptionEn: project.descriptionEn,
-        client: project.client || "",
+        client: project.client || data.project?.customer?.name || "",
         location: project.location || "",
         year: project.year?.toString() || "",
         dimensionsAr: project.dimensionsAr || "",
@@ -157,6 +179,7 @@ export function ProjectsManager({ openAddForm = false }: { openAddForm?: boolean
         published: project.published,
         order: project.order,
         categoryId: project.categoryId || "",
+        customerId: project.customerId || data.project?.customer?.id || "",
         coverUrl: cover,
         galleryUrls: gallery,
       });
@@ -180,6 +203,7 @@ export function ProjectsManager({ openAddForm = false }: { openAddForm?: boolean
           client: form.client || null,
           location: form.location || null,
           categoryId: form.categoryId || null,
+          customerId: form.customerId || null,
           coverUrl: form.coverUrl || null,
           galleryUrls: form.galleryUrls.filter(Boolean),
         };
@@ -274,9 +298,9 @@ export function ProjectsManager({ openAddForm = false }: { openAddForm?: boolean
         }}
       />
 
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="font-display text-2xl font-bold">{ADMIN.projects}</h2>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="font-display text-xl font-bold sm:text-2xl">{ADMIN.projects}</h2>
           <p className="text-muted mt-1 text-sm">
             {ADMIN.projectsOnHomeHint} ({featuredCount} مميز)
           </p>
@@ -285,13 +309,14 @@ export function ProjectsManager({ openAddForm = false }: { openAddForm?: boolean
           <Button
             type="button"
             variant="outline"
+            className="flex-1 sm:flex-none"
             disabled={backfilling}
             onClick={() => void handleBackfillHashes()}
           >
             {backfilling ? ADMIN.saving : ADMIN.backfillHashes}
           </Button>
           <Button
-            className="gap-2"
+            className="gap-2 flex-1 sm:flex-none"
             onClick={() => {
               resetForm();
               setShowForm(true);
@@ -411,12 +436,40 @@ export function ProjectsManager({ openAddForm = false }: { openAddForm?: boolean
               </div>
               <div className="space-y-2">
                 <Label>
+                  {ADMIN.selectCustomer}{" "}
+                  <span className="text-muted font-normal">{ADMIN.optional}</span>
+                </Label>
+                <select
+                  className="flex h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+                  value={form.customerId}
+                  onChange={(e) => {
+                    const customerId = e.target.value;
+                    const selected = customers.find((c) => c.id === customerId);
+                    setForm({
+                      ...form,
+                      customerId,
+                      client: selected?.name || form.client,
+                    });
+                  }}
+                >
+                  <option value="">{ADMIN.noCustomer}</option>
+                  {customers.map((customer) => (
+                    <option key={customer.id} value={customer.id}>
+                      {customer.name}
+                      {customer.email ? ` — ${customer.email}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label>
                   {ADMIN.client}{" "}
                   <span className="text-muted font-normal">{ADMIN.optional}</span>
                 </Label>
                 <Input
                   value={form.client}
                   onChange={(e) => setForm({ ...form, client: e.target.value })}
+                  placeholder={ADMIN.customerName}
                 />
               </div>
               <div className="space-y-2">
@@ -507,12 +560,12 @@ export function ProjectsManager({ openAddForm = false }: { openAddForm?: boolean
                   {ADMIN.published}
                 </label>
               </div>
-              <div className="flex gap-2 md:col-span-2">
-                <Button type="submit" disabled={saving}>
-                  {saving ? ADMIN.saving : editingId ? ADMIN.save : ADMIN.add}
-                </Button>
-                <Button type="button" variant="outline" onClick={resetForm}>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row md:col-span-2">
+                <Button type="button" variant="outline" className="sm:w-auto" onClick={resetForm}>
                   {ADMIN.cancel}
+                </Button>
+                <Button type="submit" className="sm:w-auto" disabled={saving}>
+                  {saving ? ADMIN.saving : editingId ? ADMIN.save : ADMIN.add}
                 </Button>
               </div>
             </form>
@@ -560,28 +613,31 @@ export function ProjectsManager({ openAddForm = false }: { openAddForm?: boolean
               {projects.map((project) => (
                 <div
                   key={project.id}
-                  className="flex flex-col gap-3 rounded-lg border border-border p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4"
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium">{project.titleAr}</p>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-medium break-words">{project.titleAr}</p>
                       {project.featured && (
-                        <Star className="h-4 w-4 text-primary fill-primary" />
+                        <Star className="h-4 w-4 shrink-0 text-primary fill-primary" />
                       )}
                       {project.published ? (
-                        <Eye className="h-4 w-4 text-green-400" />
+                        <Eye className="h-4 w-4 shrink-0 text-green-400" />
                       ) : (
-                        <EyeOff className="h-4 w-4 text-muted" />
+                        <EyeOff className="h-4 w-4 shrink-0 text-muted" />
                       )}
                     </div>
-                    {project.category && (
-                      <p className="text-xs text-muted mt-1">
-                        {project.category.nameAr} · {project._count?.images || 0}{" "}
-                        {ADMIN.imagesCount}
-                      </p>
-                    )}
+                    <p className="text-xs text-muted mt-1">
+                      {[
+                        project.customer?.name || project.client,
+                        project.category?.nameAr,
+                        `${project._count?.images || 0} ${ADMIN.imagesCount}`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button variant="outline" size="sm" asChild title="معاينة العمل">
                       <Link href={`/ar/portfolio/${project.slug}`} target="_blank" rel="noopener noreferrer">
                         <ExternalLink className="h-4 w-4" />

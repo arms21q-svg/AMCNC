@@ -51,7 +51,7 @@ export function QuickProjectShortcuts({
           asChild
           variant={item.id === "add" ? "default" : "outline"}
           size="sm"
-          className="gap-2"
+          className="w-full justify-center gap-2 sm:w-auto"
         >
           <Link href={item.href} prefetch={false}>
             <item.icon className="h-4 w-4" />

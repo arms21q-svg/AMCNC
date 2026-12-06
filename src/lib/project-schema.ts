@@ -26,6 +26,7 @@ export const projectInputSchema = z.object({
   published: z.boolean().default(true),
   order: z.number().int().default(0),
   categoryId: z.string().optional().nullable(),
+  customerId: z.string().optional().nullable(),
   coverUrl: z.string().optional().nullable(),
   galleryUrls: z.array(z.string()).optional(),
 });
@@ -66,6 +67,7 @@ export function normalizeProjectInput(data: ProjectInput): NormalizedProjectInpu
     client: data.client?.trim() || null,
     location: data.location?.trim() || null,
     categoryId: data.categoryId?.trim() || null,
+    customerId: data.customerId?.trim() || null,
     dimensionsAr: data.dimensionsAr?.trim() || null,
     dimensionsEn: data.dimensionsEn?.trim() || null,
     materialsAr: data.materialsAr?.trim() || null,

@@ -15,9 +15,9 @@ export async function RecentMessagesCard() {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-3">
-        <CardTitle>{ADMIN.recentActivity}</CardTitle>
-        <Link href="/admin/messages" className="text-sm text-primary hover:underline">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
+        <CardTitle className="text-base sm:text-lg">{ADMIN.recentActivity}</CardTitle>
+        <Link href="/admin/messages" className="shrink-0 text-sm text-primary hover:underline">
           {ADMIN.orders} ←
         </Link>
       </CardHeader>

@@ -79,9 +79,12 @@ export function checkProductionEnv(): EnvCheckResult & {
     warnings.push("SUPABASE_URL / NEXT_PUBLIC_SUPABASE_URL — required for image uploads");
   }
 
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+  if (
+    !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() &&
+    !process.env.SUPABASE_SECRET_KEY?.trim()
+  ) {
     warnings.push(
-      "SUPABASE_SERVICE_ROLE_KEY — required for image uploads (Supabase → Settings → API)"
+      "SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY — required for image uploads (Supabase → API → secret)"
     );
   }
 

@@ -134,7 +134,7 @@ export function SocialLinksManager() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-bold">روابط التواصل الاجتماعي</h2>
+          <h2 className="font-display text-xl font-bold sm:text-2xl">روابط التواصل الاجتماعي</h2>
           <p className="text-muted mt-1 text-sm">
             تظهر في تذييل الصفحة الرئيسية وباقي الصفحات
           </p>
