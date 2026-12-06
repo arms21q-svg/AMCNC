@@ -22,6 +22,7 @@ export const DEMO_FEATURED_PROJECTS: ProjectListItem[] = [
     published: true,
     order: 1,
     categoryId: "demo-cat-decorations",
+    customerId: null,
     createdAt: new Date("2024-01-01"),
     updatedAt: new Date("2024-01-01"),
     category: {
@@ -61,6 +62,7 @@ export const DEMO_FEATURED_PROJECTS: ProjectListItem[] = [
     published: true,
     order: 2,
     categoryId: "demo-cat-furniture",
+    customerId: null,
     createdAt: new Date("2024-01-01"),
     updatedAt: new Date("2024-01-01"),
     category: {
@@ -100,6 +102,7 @@ export const DEMO_FEATURED_PROJECTS: ProjectListItem[] = [
     published: true,
     order: 3,
     categoryId: "demo-cat-art",
+    customerId: null,
     createdAt: new Date("2024-01-01"),
     updatedAt: new Date("2024-01-01"),
     category: {
@@ -139,6 +142,7 @@ export const DEMO_FEATURED_PROJECTS: ProjectListItem[] = [
     published: true,
     order: 4,
     categoryId: "demo-cat-furniture",
+    customerId: null,
     createdAt: new Date("2024-01-01"),
     updatedAt: new Date("2024-01-01"),
     category: {

@@ -197,6 +197,7 @@ export function ImageSearchPanel({
         published: true,
         order: 0,
         categoryId: null,
+        customerId: null,
         category: null,
         createdAt: new Date(),
         updatedAt: new Date(),
