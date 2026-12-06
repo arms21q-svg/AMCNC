@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { computeImageHash } from "@/lib/image-similarity";
+import { isAllowedImageFetchUrl } from "@/lib/safe-remote-url";
 
 /** Reuse hash from library row or compute from stored URL bytes. */
 export async function resolveImageHashForUrl(url: string): Promise<string | null> {
@@ -10,8 +11,13 @@ export async function resolveImageHashForUrl(url: string): Promise<string | null
   });
   if (existing?.imageHash) return existing.imageHash;
 
+  if (!isAllowedImageFetchUrl(url)) return null;
+
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(12_000) });
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(12_000),
+      redirect: "error",
+    });
     if (!res.ok) return null;
     const buffer = Buffer.from(await res.arrayBuffer());
     return await computeImageHash(buffer);

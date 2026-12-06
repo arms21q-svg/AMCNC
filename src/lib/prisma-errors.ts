@@ -39,12 +39,18 @@ export function mapPrismaApiError(error: unknown): {
   error: string;
   hint?: string;
 } {
+  const isProd = process.env.NODE_ENV === "production";
+
   if (isPrismaSchemaMissingError(error)) {
     return {
       status: 503,
       code: "DB_SCHEMA_MISSING",
       error: prismaSchemaMissingPublicMessage(),
-      hint: "Apply prisma/migrations on the Supabase database (npm run db:migrate:deploy).",
+      ...(isProd
+        ? {}
+        : {
+            hint: "Apply prisma/migrations on the Supabase database (npm run db:migrate:deploy).",
+          }),
     };
   }
 
@@ -70,17 +76,18 @@ export function mapPrismaApiError(error: unknown): {
       status: 503,
       code: "DB_CONNECTION_FAILED",
       error: "فشل الاتصال بقاعدة البيانات",
-      hint: "Check DATABASE_URL and DIRECT_URL on Vercel (Supabase pooler port 5432/6543).",
+      ...(isProd
+        ? {}
+        : {
+            hint: "Check DATABASE_URL and DIRECT_URL on Vercel (Supabase pooler port 5432/6543).",
+          }),
     };
   }
 
   return {
     status: 500,
     code: "DB_ERROR",
-    error:
-      process.env.NODE_ENV === "production"
-        ? "خطأ في قاعدة البيانات"
-        : message,
+    error: isProd ? "خطأ في قاعدة البيانات" : message,
   };
 }
 

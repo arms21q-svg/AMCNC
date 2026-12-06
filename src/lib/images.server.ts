@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { computeImageHash } from "@/lib/image-similarity";
 import { invalidateImageSearchIndex } from "@/lib/image-search-index.server";
 import { validateImageFile } from "@/lib/image-upload";
+import { assertImageBuffer } from "@/lib/image-magic";
 import { deleteStoredImage, uploadImageBuffer } from "@/lib/storage.server";
 
 export interface SavedImageRow {
@@ -39,10 +40,11 @@ export async function saveUploadedImage(
   let uploadedUrl: string | null = null;
 
   try {
+    const detectedType = assertImageBuffer(buffer, contentType);
     uploadedUrl = await uploadImageBuffer(
       buffer,
       originalName,
-      contentType,
+      detectedType,
       options?.folder || "library"
     );
     const imageHash = await computeImageHash(buffer);
@@ -123,8 +125,15 @@ export async function deleteLibraryImage(id: string): Promise<void> {
   const image = await prisma.image.findUnique({ where: { id } });
   if (!image) throw new Error("Not found");
 
+  const otherRefs = await prisma.image.count({
+    where: { url: image.url, id: { not: id } },
+  });
+
   await prisma.image.delete({ where: { id } });
-  await deleteStoredImage(image.url).catch(() => undefined);
+  // Only remove storage object when no other DB rows share the URL
+  if (otherRefs === 0) {
+    await deleteStoredImage(image.url).catch(() => undefined);
+  }
   invalidateImageSearchIndex();
 }
 

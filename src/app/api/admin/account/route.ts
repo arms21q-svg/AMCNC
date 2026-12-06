@@ -25,10 +25,10 @@ function adminCookieOptions() {
 
 const updateAccountSchema = z
   .object({
-    currentPassword: z.string().min(6),
+    currentPassword: z.string().min(8),
     email: z.string().email().optional(),
-    newPassword: z.string().min(6).optional(),
-    confirmPassword: z.string().min(6).optional(),
+    newPassword: z.string().min(8).optional(),
+    confirmPassword: z.string().min(8).optional(),
   })
   .refine(
     (data) => {

@@ -3,11 +3,15 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getAdminOr401 } from "@/lib/require-admin";
 import { fetchAllFloatingLinksAdmin } from "@/lib/floating-links.server";
+import { isAllowedPublicHref } from "@/lib/safe-remote-url";
 
 const linkSchema = z.object({
   labelAr: z.string().min(1),
   labelEn: z.string().min(1),
-  url: z.string().min(1),
+  url: z
+    .string()
+    .min(1)
+    .refine(isAllowedPublicHref, { message: "Invalid URL scheme" }),
   icon: z.string().default("link"),
   color: z.string().default("green"),
   order: z.number().int().default(0),

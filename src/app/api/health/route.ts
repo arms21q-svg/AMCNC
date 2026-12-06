@@ -4,9 +4,10 @@ import {
   checkProductionEnv,
   getConfiguredEnvSummary,
 } from "@/lib/env-check";
-import { getStorageSetupError, probeStorageBucket, ensureStorageBucket } from "@/lib/storage.server";
+import { getStorageSetupError, probeStorageBucket } from "@/lib/storage.server";
 import { isPrismaSchemaMissingError } from "@/lib/prisma-errors";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/require-admin";
 
 async function getDatabaseStats() {
   try {
@@ -33,26 +34,37 @@ async function getDatabaseStats() {
 
 export async function GET() {
   const auth = checkAuthEnv();
+  const admin = await requireAdmin();
+  const isAdmin = Boolean(admin);
+
+  // Public: minimal status only (no env hints, counts, or storage side-effects)
+  if (!isAdmin) {
+    return NextResponse.json({
+      status: auth.ok ? "ok" : "misconfigured",
+      timestamp: new Date().toISOString(),
+    });
+  }
+
   const full = checkProductionEnv();
   const database = auth.ok ? await getDatabaseStats() : undefined;
   const configured = getConfiguredEnvSummary();
   const storageError = auth.ok ? getStorageSetupError() : null;
-  let storageProbe = auth.ok && !storageError ? await probeStorageBucket() : null;
-
-  if (auth.ok && !storageError && storageProbe && !storageProbe.ok && storageProbe.code === "BUCKET_NOT_FOUND") {
-    try {
-      await ensureStorageBucket();
-      storageProbe = await probeStorageBucket();
-    } catch {
-      /* health stays not ready — upload route will retry */
-    }
-  }
+  const storageProbe =
+    auth.ok && !storageError ? await probeStorageBucket() : null;
 
   return NextResponse.json({
     status: auth.ok ? "ok" : "misconfigured",
-    auth: auth.ok ? "ready" : { missing: auth.missing, hints: auth.hints },
+    auth: auth.ok ? "ready" : { missing: auth.missing },
     warnings: "warnings" in full ? full.warnings : [],
-    configured,
+    configured: {
+      hasDatabase: configured.hasDatabase,
+      hasJwt: configured.hasJwt,
+      jwtLength: configured.jwtLength,
+      hasSiteUrl: configured.hasSiteUrl,
+      hasStorage: configured.hasStorage,
+      storageBucket: configured.storageBucket,
+      nodeEnv: configured.nodeEnv,
+    },
     database,
     storage: auth.ok
       ? {

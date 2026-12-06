@@ -110,11 +110,11 @@ export async function getHomepageContent(locale: string) {
 export async function getContactSettings() {
   const settings = await getSettingsMap();
   return {
-    phone: settings.phone || "+9647700000000",
-    whatsapp: settings.whatsapp || settings.phone || "9647700000000",
-    email: settings.email || "info@amcncwood.com",
-    addressAr: settings.address_ar || "بغداد، العراق",
-    addressEn: settings.address_en || "Baghdad, Iraq",
+    phone: settings.phone || "",
+    whatsapp: settings.whatsapp || settings.phone || "",
+    email: settings.email || "",
+    addressAr: settings.address_ar || "",
+    addressEn: settings.address_en || "",
     mapsUrl: settings.maps_url || "",
   };
 }

@@ -155,6 +155,7 @@ model Message {
 
   @@index([deliveryStatus])
   @@index([createdAt])
+  @@index([email])
   @@map("messages")
 }
 

@@ -150,7 +150,7 @@ export function AccountManager() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   autoComplete="new-password"
-                  minLength={6}
+                  minLength={8}
                 />
               </div>
 
@@ -165,7 +165,7 @@ export function AccountManager() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   autoComplete="new-password"
-                  minLength={6}
+                  minLength={8}
                 />
               </div>
             </div>

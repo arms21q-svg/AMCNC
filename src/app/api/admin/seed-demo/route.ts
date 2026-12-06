@@ -6,6 +6,19 @@ export async function POST() {
   const admin = await getAdminOr401();
   if (admin instanceof NextResponse) return admin;
 
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.ALLOW_DEMO_SEED !== "true"
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "إضافة البيانات التجريبية معطّلة في الإنتاج. عيّن ALLOW_DEMO_SEED=true مؤقتاً إن لزم.",
+      },
+      { status: 403 }
+    );
+  }
+
   try {
     const result = await seedDemoData();
     return NextResponse.json({ success: true, ...result });

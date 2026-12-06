@@ -263,7 +263,14 @@ export async function deleteStoredImage(url: string): Promise<void> {
 }
 
 export async function readImageBuffer(url: string): Promise<{ buffer: Buffer; contentType: string }> {
-  const res = await fetch(url);
+  const { isAllowedImageFetchUrl } = await import("@/lib/safe-remote-url");
+  if (!isAllowedImageFetchUrl(url)) {
+    throw new StorageError("رابط الصورة غير مسموح", "IMAGE_URL_BLOCKED", 400);
+  }
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(15_000),
+    redirect: "error",
+  });
   if (!res.ok) throw new Error("Failed to fetch image");
   const buffer = Buffer.from(await res.arrayBuffer());
   const contentType = res.headers.get("content-type") || "image/jpeg";

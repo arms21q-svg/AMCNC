@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Mail, Phone, MapPin, Clock, MessageCircle } from "lucide-react";
+import { Mail, Phone, MapPin, MessageCircle } from "lucide-react";
 import { useSiteData } from "@/components/layout/site-data-context";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
@@ -218,15 +218,6 @@ export function ContactForm() {
                 {contact.email}
               </a>
             ) : null}
-          </div>
-        </div>
-        <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-            <Clock className="h-5 w-5 text-primary" />
-          </div>
-          <div>
-            <h3 className="mb-1 font-semibold">{t("workingHours")}</h3>
-            <p className="text-sm text-muted">{t("workingHoursValue")}</p>
           </div>
         </div>
       </div>

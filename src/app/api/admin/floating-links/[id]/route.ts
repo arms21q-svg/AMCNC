@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getAdminOr401 } from "@/lib/require-admin";
+import { isAllowedPublicHref } from "@/lib/safe-remote-url";
 
 const linkSchema = z.object({
   labelAr: z.string().min(1),
   labelEn: z.string().min(1),
-  url: z.string().min(1),
+  url: z
+    .string()
+    .min(1)
+    .refine(isAllowedPublicHref, { message: "Invalid URL scheme" }),
   icon: z.string(),
   color: z.string(),
   order: z.number().int(),

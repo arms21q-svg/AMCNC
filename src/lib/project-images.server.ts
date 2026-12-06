@@ -49,7 +49,12 @@ export async function syncProjectImages(
 ) {
   let indexChanged = false;
 
-  if (coverUrl) {
+  if (coverUrl === null || coverUrl === "") {
+    const deleted = await prisma.image.deleteMany({
+      where: { projectId, isCover: true },
+    });
+    if (deleted.count > 0) indexChanged = true;
+  } else if (coverUrl) {
     const cover = await prisma.image.findFirst({
       where: { projectId, isCover: true },
     });

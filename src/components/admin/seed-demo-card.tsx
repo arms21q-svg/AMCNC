@@ -10,6 +10,11 @@ import { ADMIN } from "@/lib/admin-labels";
 export function SeedDemoCard() {
   const [loading, setLoading] = useState(false);
 
+  // Hidden in production builds unless explicitly enabled via API env
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
+
   const handleSeed = async () => {
     if (
       !confirm(
