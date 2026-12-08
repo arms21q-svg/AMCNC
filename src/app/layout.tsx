@@ -1,7 +1,13 @@
 import { Cairo, Montserrat } from "next/font/google";
 import { headers } from "next/headers";
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+
+export const metadata: Metadata = {
+  verification: {
+    google: "O64zt3yr1IEX86nmzP3sLLRuNqQ15K_HsgDN8-ndB0I",
+  },
+};
 
 export const viewport: Viewport = {
   width: "device-width",
